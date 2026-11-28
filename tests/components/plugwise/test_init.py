@@ -14,6 +14,8 @@ from plugwise.exceptions import (
 import pytest
 
 from freezegun.api import FrozenDateTimeFactory
+
+from homeassistant.components.plugwise import migrate_entities
 from homeassistant.components.plugwise.const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
@@ -320,7 +322,7 @@ async def test_migrate_climate_unique_id(
     )
 
 
-async def test_migrate_climate_unique_id_without_existing_entity(
+def test_migrate_climate_unique_id_without_existing_entity(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
 ) -> None:
@@ -331,7 +333,7 @@ async def test_migrate_climate_unique_id_without_existing_entity(
         data={CLIMATE_ID: {"dev_class": "climate"}},
     )
 
-    await async_migrate_entities(hass, coordinator)
+    migrate_entities(hass, coordinator)
 
 
 @pytest.mark.parametrize(
