@@ -14,7 +14,7 @@ from plugwise.exceptions import (
 import pytest
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.plugwise import async_migrate_entities
+from homeassistant.components.plugwise import migrate_entities
 from homeassistant.components.plugwise.const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
@@ -321,7 +321,7 @@ async def test_migrate_climate_unique_id(
     )
 
 
-async def test_migrate_climate_unique_id_without_existing_entity(
+def test_migrate_climate_unique_id_without_existing_entity(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
 ) -> None:
@@ -332,7 +332,7 @@ async def test_migrate_climate_unique_id_without_existing_entity(
         data={CLIMATE_ID: {"dev_class": "climate"}},
     )
 
-    await async_migrate_entities(hass, coordinator)
+    migrate_entities(hass, coordinator)
 
 
 @pytest.mark.parametrize(
@@ -342,6 +342,7 @@ async def test_migrate_climate_unique_id_without_existing_entity(
 async def test_remove_thermozone_temperature_sensor(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
+    mock_smile_adam_jip: MagicMock,
     *,
     entity_registry: er.EntityRegistry,
     gateway_name: str,
@@ -349,6 +350,7 @@ async def test_remove_thermozone_temperature_sensor(
     temperature_should_remain: bool,
 ) -> None:
     """Test removal of the obsolete ThermoZone temperature sensor."""
+    mock_smile_adam_jip.smile.name = gateway_name
     mock_config_entry.add_to_hass(hass)
     temperature_unique_id = f"{CLIMATE_ID}-temperature"
     thermozone_temperature = (
@@ -373,20 +375,13 @@ async def test_remove_thermozone_temperature_sensor(
     thermostat_temperature = entity_registry.async_get_or_create(
         domain=Platform.SENSOR,
         platform=DOMAIN,
-        unique_id=f"{HEATER_ID}-temperature",
-        suggested_object_id=f"{HEATER_ID}-temperature",
+        unique_id="1346fbd8498d4dbcab7e18d51b771f3d-temperature",
+        suggested_object_id="1346fbd8498d4dbcab7e18d51b771f3d-temperature",
         config_entry=mock_config_entry,
     )
-    coordinator = MagicMock(
-        config_entry=mock_config_entry,
-        data={
-            CLIMATE_ID: {"dev_class": "climate"},
-            HEATER_ID: {"dev_class": "thermostat"},
-        },
-    )
-    coordinator.api.smile.name = gateway_name
-
-    await async_migrate_entities(hass, coordinator)
+    with patch("homeassistant.components.plugwise.PLATFORMS", []):
+        assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
 
     assert (
         entity_registry.async_get_entity_id(

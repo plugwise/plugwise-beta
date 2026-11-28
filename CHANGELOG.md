@@ -2,6 +2,10 @@
 
 Versions from 0.40 and up
 
+## Ongoing
+
+- Downstream Core PR [#193545](https://github.com/home-assistant/core/pull/193545) via PR [#1194](https://github.com/plugwise/plugwise-beta/pull/1194)
+
 ## v0.67.1
 
 - Bugfix for Core issue #192756 via plugwise [v1.17.1](https://github.com/plugwise/python-plugwise/releases/tag/v1.17.1)
