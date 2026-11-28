@@ -46,7 +46,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlugwiseConfigEntry) -> 
     )  # pw-beta - cooldown, update_interval as extra
     await coordinator.async_config_entry_first_refresh()
 
-    await migrate_entities(hass, coordinator)
+    migrate_entities(hass, coordinator)
 
     entry.runtime_data = coordinator
 
