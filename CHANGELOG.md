@@ -5,7 +5,7 @@ Versions from 0.40 and up
 ## v0.68.0b4
 
 - Add a read-only calendar for each schedule on the gateway, showing its switch points as events.
-- Add get-schedule, set-schedule, create-schedule and delete-schedule Actions to read, change, add and remove schedules.
+- Add get-, add-, change-, and delete-Actions to read, add, change, and remove schedules.
 - Downstream Core PR [#193545](https://github.com/home-assistant/core/pull/193545) via PR [#1194](https://github.com/plugwise/plugwise-beta/pull/1194)
 
 ## v0.67.1
