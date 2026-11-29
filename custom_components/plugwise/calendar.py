@@ -162,6 +162,13 @@ class PlugwiseScheduleCalendar(PlugwiseEntity, CalendarEntity):
     ) -> None:
         """Update the schedule's switch points, and rename it when a name is given."""
         await self.coordinator.api.set_schedule(self.rule_id, slots, name=name)
+        gateway = self.coordinator.data.get(self.coordinator.api.gateway_id)
+        if gateway is not None:
+            schedule = gateway.get("schedules", {}).get(self.rule_id)
+            if schedule is not None:
+                schedule["slots"] = slots
+                if name is not None:
+                    schedule["name"] = name
 
     @plugwise_command
     async def async_delete_schedule(self) -> None:

@@ -87,6 +87,18 @@ async def test_change_schedule(
     ]
     # Tuesday keeps its switch points, so Monday 22:00 lasts until Tuesday
     assert monday[1]["end"].startswith("tu ")
+    response = await hass.services.async_call(
+        DOMAIN,
+        "get_schedule",
+        {ATTR_ENTITY_ID: BATHROOM},
+        blocking=True,
+        return_response=True,
+    )
+    assert response[BATHROOM]["name"] == "Badkamer"
+    assert response[BATHROOM]["monday"] == [
+        {"at": "07:00", "preset": "home"},
+        {"at": "22:00", "setpoint": 16.5},
+    ]
 
 
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
