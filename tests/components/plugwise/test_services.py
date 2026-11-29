@@ -129,17 +129,17 @@ async def test_change_schedule_serializes_same_schedule() -> None:
     call = SimpleNamespace(data={"monday": [{"at": time(8, 0), "preset": "away"}]})
     schedule_call = cast(ServiceCall, call)
 
-    first = asyncio.create_task(
-        change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
-    )
-    await asyncio.wait_for(write_started.wait(), timeout=5)
-    second = asyncio.create_task(
-        change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
-    )
-    await asyncio.sleep(0)
-    refreshes_serialized = refresh_calls == 1
-    release_write.set()
-    await asyncio.gather(first, second)
+    async with asyncio.TaskGroup() as task_group:
+        task_group.create_task(
+            change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
+        )
+        await asyncio.wait_for(write_started.wait(), timeout=5)
+        task_group.create_task(
+            change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
+        )
+        await asyncio.sleep(0)
+        refreshes_serialized = refresh_calls == 1
+        release_write.set()
 
     assert refreshes_serialized
     assert refresh_calls == 2
@@ -192,25 +192,25 @@ async def test_change_schedule_locks_are_independent() -> None:
 
     call = SimpleNamespace(data={"monday": [{"at": time(8, 0), "preset": "away"}]})
     schedule_call = cast(ServiceCall, call)
-    first = asyncio.create_task(
-        change_schedule(
-            cast(PlugwiseScheduleCalendar, make_entity(write_first_schedule)),
-            schedule_call,
+    async with asyncio.TaskGroup() as task_group:
+        task_group.create_task(
+            change_schedule(
+                cast(PlugwiseScheduleCalendar, make_entity(write_first_schedule)),
+                schedule_call,
+            )
         )
-    )
-    await asyncio.wait_for(first_write_started.wait(), timeout=5)
-    second = asyncio.create_task(
-        change_schedule(
-            cast(PlugwiseScheduleCalendar, make_entity(write_second_schedule)),
-            schedule_call,
+        await asyncio.wait_for(first_write_started.wait(), timeout=5)
+        task_group.create_task(
+            change_schedule(
+                cast(PlugwiseScheduleCalendar, make_entity(write_second_schedule)),
+                schedule_call,
+            )
         )
-    )
-    try:
-        await asyncio.wait_for(second_write_started.wait(), timeout=5)
-        second_refreshed_before_release = refresh_calls == 2
-    finally:
-        release_first_write.set()
-    await asyncio.gather(first, second)
+        try:
+            await asyncio.wait_for(second_write_started.wait(), timeout=5)
+            second_refreshed_before_release = refresh_calls == 2
+        finally:
+            release_first_write.set()
 
     assert second_refreshed_before_release
 
