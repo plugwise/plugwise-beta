@@ -198,7 +198,7 @@
       }
     }
   },
-  "services": {    
+  "services": {
     "change_schedule": {
       "service": "mdi:calendar-edit"
     },
