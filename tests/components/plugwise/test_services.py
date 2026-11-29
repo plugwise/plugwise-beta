@@ -14,7 +14,7 @@ import pytest
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
 from homeassistant.components.plugwise.calendar import PlugwiseScheduleCalendar
 from homeassistant.components.plugwise.const import DOMAIN
-from homeassistant.components.plugwise.services import change_schedule
+from homeassistant.components.plugwise.services import change_schedule, get_schedule
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -43,6 +43,20 @@ async def test_get_schedule(
     assert response[BATHROOM]["name"] == "Badkamer Schema"
     assert response[BATHROOM]["zones"] == ["Badkamer"]
     assert response == snapshot
+
+
+def test_get_schedule_missing_schedule() -> None:
+    """Test reading a schedule that no longer exists."""
+    entity = SimpleNamespace(schedule=None)
+    call = SimpleNamespace()
+
+    with pytest.raises(ServiceValidationError) as err:
+        get_schedule(
+            cast(PlugwiseScheduleCalendar, entity),
+            cast(ServiceCall, call),
+        )
+
+    assert err.value.translation_key == "schedule_not_found"
 
 
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])

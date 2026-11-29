@@ -2,7 +2,7 @@
 
 from typing import Any, cast
 
-from plugwise.constants import SCHEDULE_POINT, ScheduleData
+from plugwise.constants import SCHEDULE_POINT
 from plugwise.exceptions import PlugwiseError, PlugwiseException
 
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
@@ -94,8 +94,10 @@ def get_schedule(
     entity: PlugwiseScheduleCalendar, call: ServiceCall
 ) -> ServiceResponse:
     """Return a schedule's switch points per day."""
-    # Home Assistant only calls available calendars, which have a schedule
-    schedule = cast(ScheduleData, entity.schedule)
+    if (schedule := entity.schedule) is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="schedule_not_found"
+        )
     response = {
         "name": schedule["name"],
         "zones": entity.zone_names(schedule),
