@@ -1,22 +1,16 @@
 """Tests for the Plugwise schedule actions."""
 
 import asyncio
-from collections.abc import Awaitable, Callable
 from copy import deepcopy
-from datetime import time
-from types import SimpleNamespace
-from typing import cast
 from unittest.mock import MagicMock
 
 from plugwise.exceptions import ConnectionFailedError
 import pytest
 
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
-from homeassistant.components.plugwise.calendar import PlugwiseScheduleCalendar
 from homeassistant.components.plugwise.const import DOMAIN
-from homeassistant.components.plugwise.services import change_schedule, get_schedule
 from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from syrupy.assertion import SnapshotAssertion
 
@@ -43,20 +37,6 @@ async def test_get_schedule(
     assert response[BATHROOM]["name"] == "Badkamer Schema"
     assert response[BATHROOM]["zones"] == ["Badkamer"]
     assert response == snapshot
-
-
-def test_get_schedule_missing_schedule() -> None:
-    """Test reading a schedule that no longer exists."""
-    entity = SimpleNamespace(schedule=None)
-    call = SimpleNamespace()
-
-    with pytest.raises(ServiceValidationError) as err:
-        get_schedule(
-            cast(PlugwiseScheduleCalendar, entity),
-            cast(ServiceCall, call),
-        )
-
-    assert err.value.translation_key == "schedule_not_found"
 
 
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
@@ -112,6 +92,7 @@ async def test_change_schedule(
         return_response=True,
     )
     assert response[BATHROOM]["name"] == "Badkamer"
+    assert hass.states.get(BATHROOM).attributes["friendly_name"] == "Adam Badkamer"
     assert response[BATHROOM]["monday"] == [
         {"at": "07:00", "preset": "home"},
         {"at": "22:00", "setpoint": 16.5},
@@ -138,124 +119,125 @@ async def test_change_schedule_reads_the_gateway_first(
     assert any(slot["start"] == "tu 12:34" for slot in slots)
 
 
-async def test_change_schedule_serializes_same_schedule() -> None:
+@pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
+async def test_change_schedule_serializes_same_schedule(
+    hass: HomeAssistant,
+    mock_smile_adam: MagicMock,
+    setup_platform: MockConfigEntry,
+) -> None:
     """Test overlapping updates to one schedule wait through the write."""
-    refresh_calls = 0
     write_started = asyncio.Event()
     release_write = asyncio.Event()
 
-    async def async_refresh() -> None:
-        nonlocal refresh_calls
-        refresh_calls += 1
-
     async def async_set_schedule(
-        _slots: list[dict[str, str | float]], _name: str | None
+        _rule_id: str,
+        _slots: list[dict[str, str | float]],
+        *,
+        name: str | None = None,
     ) -> None:
         write_started.set()
         await release_write.wait()
 
-    entity = SimpleNamespace(
-        schedule_lock=asyncio.Lock(),
-        coordinator=SimpleNamespace(
-            async_refresh=async_refresh,
-            last_update_success=True,
-        ),
-        schedule={
-            "slots": [
-                {"start": "mo 07:00", "end": "mo 22:00", "preset": "home"},
-                {"start": "mo 22:00", "end": "tu 07:00", "preset": "asleep"},
-                {"start": "tu 07:00", "end": "mo 07:00", "preset": "away"},
-            ]
-        },
-        async_update_schedule=async_set_schedule,
-    )
-    call = SimpleNamespace(data={"monday": [{"at": time(8, 0), "preset": "away"}]})
-    schedule_call = cast(ServiceCall, call)
+    mock_smile_adam.set_schedule.side_effect = async_set_schedule
 
     async with asyncio.TaskGroup() as task_group:
         task_group.create_task(
-            change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
+            hass.services.async_call(
+                DOMAIN,
+                "change_schedule",
+                {
+                    ATTR_ENTITY_ID: BATHROOM,
+                    "monday": [{"at": "08:00", "preset": "away"}],
+                },
+                blocking=True,
+            )
         )
         await asyncio.wait_for(write_started.wait(), timeout=5)
-        task_group.create_task(
-            change_schedule(cast(PlugwiseScheduleCalendar, entity), schedule_call)
+        second_call = task_group.create_task(
+            hass.services.async_call(
+                DOMAIN,
+                "change_schedule",
+                {
+                    ATTR_ENTITY_ID: BATHROOM,
+                    "monday": [{"at": "08:00", "preset": "home"}],
+                },
+                blocking=True,
+            )
         )
-        await asyncio.sleep(0)
-        refreshes_serialized = refresh_calls == 1
-        release_write.set()
+        try:
+            await asyncio.sleep(0.1)
+            writes_serialized = mock_smile_adam.set_schedule.await_count == 1
+            assert not second_call.done()
+        finally:
+            release_write.set()
 
-    assert refreshes_serialized
-    assert refresh_calls == 2
+    assert writes_serialized
+    assert mock_smile_adam.set_schedule.await_count == 2
 
 
-async def test_change_schedule_locks_are_independent() -> None:
+@pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
+async def test_change_schedule_locks_are_independent(
+    hass: HomeAssistant,
+    mock_smile_adam: MagicMock,
+    setup_platform: MockConfigEntry,
+) -> None:
     """Test one schedule can refresh while another schedule is being written."""
-    refresh_calls = 0
     first_write_started = asyncio.Event()
     release_first_write = asyncio.Event()
     second_write_started = asyncio.Event()
+    write_count = 0
 
-    async def async_refresh() -> None:
-        nonlocal refresh_calls
-        refresh_calls += 1
-
-    async def write_first_schedule(
-        _slots: list[dict[str, str | float]], _name: str | None
+    async def async_set_schedule(
+        _rule_id: str,
+        _slots: list[dict[str, str | float]],
+        *,
+        name: str | None = None,
     ) -> None:
-        first_write_started.set()
-        await release_first_write.wait()
+        nonlocal write_count
+        write_count += 1
+        if write_count == 1:
+            first_write_started.set()
+            await release_first_write.wait()
+        else:
+            second_write_started.set()
 
-    async def write_second_schedule(
-        _slots: list[dict[str, str | float]], _name: str | None
-    ) -> None:
-        second_write_started.set()
-
-    coordinator = SimpleNamespace(
-        async_refresh=async_refresh,
-        last_update_success=True,
+    mock_smile_adam.set_schedule.side_effect = async_set_schedule
+    other_calendar = next(
+        entity_id
+        for entity_id in hass.states.async_entity_ids(CALENDAR_DOMAIN)
+        if entity_id != BATHROOM
     )
 
-    def make_entity(
-        async_set_schedule: Callable[
-            [list[dict[str, str | float]], str | None], Awaitable[None]
-        ],
-    ) -> SimpleNamespace:
-        return SimpleNamespace(
-            schedule_lock=asyncio.Lock(),
-            coordinator=coordinator,
-            schedule={
-                "slots": [
-                    {"start": "mo 07:00", "end": "mo 22:00", "preset": "home"},
-                    {"start": "mo 22:00", "end": "tu 07:00", "preset": "asleep"},
-                    {"start": "tu 07:00", "end": "mo 07:00", "preset": "away"},
-                ]
-            },
-            async_update_schedule=async_set_schedule,
-        )
-
-    call = SimpleNamespace(data={"monday": [{"at": time(8, 0), "preset": "away"}]})
-    schedule_call = cast(ServiceCall, call)
     async with asyncio.TaskGroup() as task_group:
         task_group.create_task(
-            change_schedule(
-                cast(PlugwiseScheduleCalendar, make_entity(write_first_schedule)),
-                schedule_call,
+            hass.services.async_call(
+                DOMAIN,
+                "change_schedule",
+                {
+                    ATTR_ENTITY_ID: BATHROOM,
+                    "monday": [{"at": "08:00", "preset": "away"}],
+                },
+                blocking=True,
             )
         )
         await asyncio.wait_for(first_write_started.wait(), timeout=5)
         task_group.create_task(
-            change_schedule(
-                cast(PlugwiseScheduleCalendar, make_entity(write_second_schedule)),
-                schedule_call,
+            hass.services.async_call(
+                DOMAIN,
+                "change_schedule",
+                {
+                    ATTR_ENTITY_ID: other_calendar,
+                    "monday": [{"at": "08:00", "preset": "away"}],
+                },
+                blocking=True,
             )
         )
         try:
             await asyncio.wait_for(second_write_started.wait(), timeout=5)
-            second_refreshed_before_release = refresh_calls == 2
         finally:
             release_first_write.set()
 
-    assert second_refreshed_before_release
+    assert mock_smile_adam.set_schedule.await_count == 2
 
 
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])

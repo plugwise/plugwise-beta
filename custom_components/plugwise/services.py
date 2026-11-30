@@ -90,8 +90,7 @@ def _slots(
         ) from err
 
 
-@callback
-def get_schedule(
+async def get_schedule(
     entity: PlugwiseScheduleCalendar, call: ServiceCall
 ) -> ServiceResponse:
     """Return a schedule's switch points per day."""
