@@ -50,7 +50,31 @@ SWITCH_POINT_SCHEMA = probatio.Schema(
         ),
     }
 )
-DAY_FIELDS = {probatio.Optional(day): [SWITCH_POINT_SCHEMA] for day in DAYS}
+
+
+def _validate_switch_points(
+    points: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Validate one day's switch points."""
+    # The gateway stores only minutes, so seconds cannot distinguish points.
+    times = [(point["at"].hour, point["at"].minute) for point in points]
+    if len(times) != len(set(times)):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="schedule_duplicate_time",
+        )
+    if any(("preset" in point) == ("setpoint" in point) for point in points):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="schedule_preset_or_setpoint",
+        )
+    return points
+
+
+DAY_FIELDS = {
+    probatio.Optional(day): probatio.All([SWITCH_POINT_SCHEMA], _validate_switch_points)
+    for day in DAYS
+}
 SCHEMA_CHANGE_SCHEDULE = {probatio.Optional("name"): cv.string, **DAY_FIELDS}
 SCHEMA_CREATE_SCHEDULE = probatio.Schema(
     {
@@ -64,22 +88,8 @@ SCHEMA_CREATE_SCHEDULE = probatio.Schema(
 
 
 def _days(call: ServiceCall) -> dict[str, list[dict[str, Any]]]:
-    """Return the given days' switch points, checked beyond what the schema can."""
-    days = {day: call.data[day] for day in DAYS if day in call.data}
-    for points in days.values():
-        # The gateway keeps minutes, so seconds cannot tell two points apart
-        times = [(point["at"].hour, point["at"].minute) for point in points]
-        if len(times) != len(set(times)):
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="schedule_duplicate_time",
-            )
-        if any(("preset" in point) == ("setpoint" in point) for point in points):
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="schedule_preset_or_setpoint",
-            )
-    return days
+    """Return the given days' switch points."""
+    return {day: call.data[day] for day in DAYS if day in call.data}
 
 
 def _slots(

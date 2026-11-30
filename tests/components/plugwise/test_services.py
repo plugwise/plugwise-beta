@@ -298,7 +298,6 @@ async def test_change_schedule_gateway_unreachable(
     mock_smile_adam.set_schedule.assert_not_called()
 
 
-@pytest.mark.usefixtures("mock_smile_adam")
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
 @pytest.mark.parametrize(
     ("monday", "translation_key"),
@@ -323,11 +322,13 @@ async def test_change_schedule_gateway_unreachable(
 )
 async def test_change_schedule_invalid(
     hass: HomeAssistant,
+    mock_smile_adam: MagicMock,
     setup_platform: MockConfigEntry,
     monday: list,
     translation_key: str,
 ) -> None:
     """Test that invalid switch points are refused before anything is sent."""
+    mock_smile_adam.async_update.reset_mock()
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
@@ -336,6 +337,8 @@ async def test_change_schedule_invalid(
             blocking=True,
         )
     assert err.value.translation_key == translation_key
+    mock_smile_adam.async_update.assert_not_called()
+    mock_smile_adam.set_schedule.assert_not_called()
 
 
 @pytest.mark.parametrize("platforms", [(CALENDAR_DOMAIN,)])
