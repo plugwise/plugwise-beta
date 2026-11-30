@@ -145,6 +145,36 @@ def test_no_switch_points_no_events() -> None:
     assert expand([], start, start + timedelta(days=7), {}, AMSTERDAM) == []
 
 
+@pytest.mark.parametrize("offset", [timedelta(0), timedelta(minutes=-1)])
+def test_empty_or_reversed_query_range_has_no_events(offset: timedelta) -> None:
+    """Test that a zero-width or reversed range has no events."""
+    points = switch_points(
+        [
+            {"start": "mo 07:00", "preset": "home"},
+            {"start": "mo 22:00", "preset": "asleep"},
+        ]
+    )
+    start = datetime(2026, 10, 26, 12, tzinfo=AMSTERDAM)
+    assert expand(points, start, start + offset, {}, AMSTERDAM) == []
+
+
+def test_partial_range_returns_full_overlapping_event() -> None:
+    """Test that a partial range returns the complete switch-point event."""
+    points = switch_points(
+        [
+            {"start": "mo 07:00", "preset": "home"},
+            {"start": "mo 22:00", "preset": "asleep"},
+        ]
+    )
+    start = datetime(2026, 10, 26, 12, tzinfo=AMSTERDAM)
+    events = expand(points, start, start + timedelta(hours=1), {}, AMSTERDAM)
+
+    assert len(events) == 1
+    assert events[0].start == datetime(2026, 10, 26, 7, tzinfo=AMSTERDAM)
+    assert events[0].end == datetime(2026, 10, 26, 22, tzinfo=AMSTERDAM)
+    assert events[0].summary == "home"
+
+
 def test_summary_of_other_settings() -> None:
     """Test the summary of a switch point without a preset or setpoint."""
     assert summary({"heating_setpoint": 20.0}, {}) == "heating_setpoint: 20.0"

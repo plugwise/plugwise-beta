@@ -44,7 +44,7 @@ def expand(
     zone: tzinfo,
 ) -> list[CalendarEvent]:
     """Return the events overlapping start to end, each lasting until the next point."""
-    if not points:
+    if end.timestamp() <= start.timestamp() or not points:
         return []
 
     events: list[CalendarEvent] = []
