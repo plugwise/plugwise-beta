@@ -47,7 +47,7 @@ def test_overlapping_slots_are_switch_points() -> None:
     assert points == [(600, {"setpoint": 15.0}), (2040, {"setpoint": 16.0})]
 
     monday = datetime(2026, 10, 26, tzinfo=AMSTERDAM)
-    events = expand(points, monday, monday + timedelta(days=7), {}, AMSTERDAM)
+    events = expand(points, monday, monday + timedelta(days=7), AMSTERDAM)
     # The first event started in the previous week and runs into this one
     assert [
         (e.start.strftime("%a %d %H:%M"), e.end.strftime("%a %d %H:%M"), e.summary)
@@ -82,17 +82,14 @@ def test_daylight_saving_hour_is_skipped() -> None:
         ]
     )
     dst_sunday = datetime(2027, 3, 28, tzinfo=AMSTERDAM)
-    events = expand(points, dst_sunday, dst_sunday + timedelta(days=1), {}, AMSTERDAM)
+    events = expand(points, dst_sunday, dst_sunday + timedelta(days=1), AMSTERDAM)
     assert [e.summary for e in events] == ["asleep", "away"]
     assert next(e for e in events if e.summary == "asleep").end.hour == 3
 
     next_sunday = dst_sunday + timedelta(days=7)
-    labels = {"home": "Home"}
-    events = expand(
-        points, next_sunday, next_sunday + timedelta(days=1), labels, AMSTERDAM
-    )
-    assert [e.summary for e in events] == ["asleep", "Home", "away"]
-    assert next(e for e in events if e.summary == "Home").start.hour == 2
+    events = expand(points, next_sunday, next_sunday + timedelta(days=1), AMSTERDAM)
+    assert [e.summary for e in events] == ["asleep", "home", "away"]
+    assert next(e for e in events if e.summary == "home").start.hour == 2
 
 
 def test_previous_valid_point_survives_week_with_skipped_time() -> None:
@@ -100,7 +97,7 @@ def test_previous_valid_point_survives_week_with_skipped_time() -> None:
     points = switch_points([{"start": "su 02:45", "preset": "home"}])
     start = datetime(2027, 3, 29, tzinfo=AMSTERDAM)
 
-    events = expand(points, start, start + timedelta(days=1), {}, AMSTERDAM)
+    events = expand(points, start, start + timedelta(days=1), AMSTERDAM)
 
     assert len(events) == 1
     assert events[0].start == datetime(2027, 3, 21, 2, 45, tzinfo=AMSTERDAM)
@@ -124,7 +121,6 @@ def test_fall_back_fold_range_boundaries() -> None:
         points,
         second_fold,
         datetime(2027, 10, 31, 2, 50, tzinfo=AMSTERDAM, fold=1),
-        {},
         AMSTERDAM,
     )
     assert [event.summary for event in events] == ["middle"]
@@ -133,7 +129,6 @@ def test_fall_back_fold_range_boundaries() -> None:
         points,
         first_fold,
         second_fold,
-        {},
         AMSTERDAM,
     )
     assert [event.summary for event in events] == ["week", "before", "middle"]
@@ -142,7 +137,7 @@ def test_fall_back_fold_range_boundaries() -> None:
 def test_no_switch_points_no_events() -> None:
     """Test that a schedule without slots has no events."""
     start = datetime(2026, 10, 26, tzinfo=AMSTERDAM)
-    assert expand([], start, start + timedelta(days=7), {}, AMSTERDAM) == []
+    assert expand([], start, start + timedelta(days=7), AMSTERDAM) == []
 
 
 @pytest.mark.parametrize("offset", [timedelta(0), timedelta(minutes=-1)])
@@ -155,7 +150,7 @@ def test_empty_or_reversed_query_range_has_no_events(offset: timedelta) -> None:
         ]
     )
     start = datetime(2026, 10, 26, 12, tzinfo=AMSTERDAM)
-    assert expand(points, start, start + offset, {}, AMSTERDAM) == []
+    assert expand(points, start, start + offset, AMSTERDAM) == []
 
 
 def test_partial_range_returns_full_overlapping_event() -> None:
@@ -167,7 +162,7 @@ def test_partial_range_returns_full_overlapping_event() -> None:
         ]
     )
     start = datetime(2026, 10, 26, 12, tzinfo=AMSTERDAM)
-    events = expand(points, start, start + timedelta(hours=1), {}, AMSTERDAM)
+    events = expand(points, start, start + timedelta(hours=1), AMSTERDAM)
 
     assert len(events) == 1
     assert events[0].start == datetime(2026, 10, 26, 7, tzinfo=AMSTERDAM)
@@ -177,7 +172,12 @@ def test_partial_range_returns_full_overlapping_event() -> None:
 
 def test_summary_of_other_settings() -> None:
     """Test the summary of a switch point without a preset or setpoint."""
-    assert summary({"heating_setpoint": 20.0}, {}) == "heating_setpoint: 20.0"
+    assert summary({"heating_setpoint": 20.0}) == "heating_setpoint: 20.0"
+
+
+def test_summary_of_preset_uses_stable_key() -> None:
+    """Test that preset summaries do not depend on a loaded translation cache."""
+    assert summary({"preset": "home"}) == "home"
 
 
 def test_slot_without_start_is_skipped() -> None:
@@ -200,7 +200,7 @@ def test_slot_with_unknown_day_is_skipped() -> None:
 
 def test_summary_of_unreadable_setpoint() -> None:
     """Test that a setpoint the library kept as text is shown as text."""
-    assert summary({"setpoint": "abc"}, {}) == "setpoint: abc"
+    assert summary({"setpoint": "abc"}) == "setpoint: abc"
 
 
 def test_from_days_replaces_given_days_only() -> None:

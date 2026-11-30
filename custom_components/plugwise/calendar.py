@@ -14,20 +14,15 @@ from homeassistant.components.calendar import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.translation import async_get_cached_translations
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, LOCATION, LOGGER
 from .coordinator import PlugwiseConfigEntry, PlugwiseDataUpdateCoordinator
 from .entity import PlugwiseEntity
-from .schedule import PRESETS, expand, switch_points
+from .schedule import expand, switch_points
 from .util import plugwise_command
 
 PARALLEL_UPDATES = 0
-
-PRESET_LABEL_KEY = (
-    "component.plugwise.entity.climate.plugwise.state_attributes.preset_mode.state.{}"
-)
 
 
 async def async_setup_entry(
@@ -88,19 +83,6 @@ class PlugwiseScheduleCalendar(PlugwiseEntity, CalendarEntity):
         self.rule_id = rule_id
         self.schedule_lock: asyncio.Lock = asyncio.Lock()
         self._attr_unique_id = f"{coordinator.api.gateway_id}-schedule-{rule_id}"
-        self._labels: dict[str, str] = {}
-
-    @override
-    async def async_added_to_hass(self) -> None:
-        """Load the preset names in the user's language."""
-        await super().async_added_to_hass()
-        cached = async_get_cached_translations(
-            self.hass, self.hass.config.language, "entity", DOMAIN
-        )
-        self._labels = {
-            preset: cached.get(PRESET_LABEL_KEY.format(preset), preset)
-            for preset in PRESETS
-        }
 
     @property
     def schedule(self) -> ScheduleData | None:
@@ -146,7 +128,6 @@ class PlugwiseScheduleCalendar(PlugwiseEntity, CalendarEntity):
             switch_points(schedule["slots"]),
             start,
             end,
-            self._labels,
             dt_util.get_default_time_zone(),
         )
 

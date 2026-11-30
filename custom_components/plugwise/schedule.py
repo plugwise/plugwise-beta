@@ -40,7 +40,6 @@ def expand(
     points: list[SwitchPoint],
     start: datetime,
     end: datetime,
-    labels: dict[str, str],
     zone: tzinfo,
 ) -> list[CalendarEvent]:
     """Return the events overlapping start to end, each lasting until the next point."""
@@ -66,7 +65,6 @@ def expand(
                 begin=begin,
                 start_timestamp=start_timestamp,
                 end_timestamp=end_timestamp,
-                labels=labels,
             )
             previous = (begin, value)
             if begin.timestamp() >= end_timestamp:
@@ -82,7 +80,6 @@ def _append_event(
     begin: datetime,
     start_timestamp: float,
     end_timestamp: float,
-    labels: dict[str, str],
 ) -> None:
     """Append the previous switch point's event when it overlaps the requested range."""
     if previous is None:
@@ -101,15 +98,15 @@ def _append_event(
             CalendarEvent(
                 start=previous_begin,
                 end=begin,
-                summary=summary(previous_value, labels),
+                summary=summary(previous_value),
             )
         )
 
 
-def summary(value: SlotValue, labels: dict[str, str]) -> str:
+def summary(value: SlotValue) -> str:
     """Return a short text for a switch point's value."""
     if "preset" in value:
-        return labels.get(str(value["preset"]), str(value["preset"]))
+        return str(value["preset"])
     if isinstance(setpoint := value.get("setpoint"), float):
         return f"{setpoint:g} °C"
     return ", ".join(f"{key}: {item}" for key, item in value.items())

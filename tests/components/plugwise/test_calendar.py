@@ -56,7 +56,7 @@ async def test_adam_calendar_events(
     entity_id = "calendar.adam_badkamer_schema"
     # Monday 06:45 home started a quarter of an hour ago
     assert hass.states.get(entity_id).state == "on"
-    assert hass.states.get(entity_id).attributes["message"] == "Home"
+    assert hass.states.get(entity_id).attributes["message"] == "home"
 
     response = await hass.services.async_call(
         CALENDAR_DOMAIN,
@@ -73,7 +73,11 @@ async def test_adam_calendar_events(
         (event["start"], event["end"], event["summary"])
         for event in response[entity_id]["events"]
     ]
-    assert ("2026-10-26T06:45:00-07:00", "2026-10-26T08:00:00-07:00", "Home") in events
+    assert (
+        "2026-10-26T06:45:00-07:00",
+        "2026-10-26T08:00:00-07:00",
+        "home",
+    ) in events
     # Each switch point lasts until the next one, without gaps
     assert all(a[1] == b[0] for a, b in pairwise(events))
 
