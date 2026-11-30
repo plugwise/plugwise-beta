@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import datetime, timedelta
-from typing import Any, override
+from typing import override
 
 from plugwise.constants import ScheduleData
 
@@ -116,14 +116,6 @@ class PlugwiseScheduleCalendar(PlugwiseEntity, CalendarEntity):
     def name(self) -> str | None:
         """Return the schedule's name, which can change."""
         return schedule["name"] if (schedule := self.schedule) else None
-
-    @property
-    @override
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Return the zones the schedule serves and whether it is active."""
-        if (schedule := self.schedule) is None:
-            return None
-        return {"zones": self.zone_names(schedule), "active": schedule["active"]}
 
     @property
     @override

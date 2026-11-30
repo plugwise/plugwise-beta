@@ -57,7 +57,6 @@ async def test_adam_calendar_events(
     # Monday 06:45 home started a quarter of an hour ago
     assert hass.states.get(entity_id).state == "on"
     assert hass.states.get(entity_id).attributes["message"] == "Home"
-    assert hass.states.get(entity_id).attributes["zones"] == ["Badkamer"]
 
     response = await hass.services.async_call(
         CALENDAR_DOMAIN,

@@ -39,7 +39,6 @@
 # name: test_adam_calendar_entities[platforms0][calendar.adam_badkamer_schema-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'active': True,
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
       <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-10-26 08:00:00',
@@ -47,9 +46,6 @@
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
       <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Home',
       <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-10-26 06:45:00',
-      'zones': list([
-        'Badkamer',
-      ]),
     }),
     'context': <ANY>,
     'entity_id': 'calendar.adam_badkamer_schema',
@@ -99,7 +95,6 @@
 # name: test_adam_calendar_entities[platforms0][calendar.adam_bios_schema_met_film_avond-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'active': False,
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
       <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-10-26 07:30:00',
@@ -107,8 +102,6 @@
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
       <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Night',
       <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-10-25 22:15:00',
-      'zones': list([
-      ]),
     }),
     'context': <ANY>,
     'entity_id': 'calendar.adam_bios_schema_met_film_avond',
@@ -158,7 +151,6 @@
 # name: test_adam_calendar_entities[platforms0][calendar.adam_cv_jessie-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'active': True,
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
       <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-10-26 07:15:00',
@@ -166,9 +158,6 @@
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
       <CalendarEntityStateAttribute.MESSAGE: 'message'>: '16.5 °C',
       <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-10-25 21:30:00',
-      'zones': list([
-        'Jessie',
-      ]),
     }),
     'context': <ANY>,
     'entity_id': 'calendar.adam_cv_jessie',
@@ -218,7 +207,6 @@
 # name: test_adam_calendar_entities[platforms0][calendar.adam_cv_roan-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'active': True,
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
       <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-10-26 19:30:00',
@@ -226,8 +214,6 @@
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
       <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Away',
       <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-10-26 07:00:00',
-      'zones': list([
-      ]),
     }),
     'context': <ANY>,
     'entity_id': 'calendar.adam_cv_roan',
@@ -277,7 +263,6 @@
 # name: test_adam_calendar_entities[platforms0][calendar.adam_gf7_woonkamer-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'active': True,
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
       <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-10-26 08:00:00',
@@ -285,9 +270,6 @@
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
       <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Home',
       <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-10-26 06:30:00',
-      'zones': list([
-        'Woonkamer',
-      ]),
     }),
     'context': <ANY>,
     'entity_id': 'calendar.adam_gf7_woonkamer',
