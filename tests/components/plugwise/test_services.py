@@ -64,6 +64,22 @@ async def test_change_schedule(
     hass: HomeAssistant, mock_smile_adam: MagicMock, setup_platform: MockConfigEntry
 ) -> None:
     """Test replacing one day's switch points and renaming."""
+    original_data = setup_platform.runtime_data.data
+    original_schedule = deepcopy(
+        original_data[GATEWAY]["schedules"][BATHROOM_SCHEDULE]
+    )
+
+    async def async_set_schedule(
+        rule_id: str, slots: list[dict[str, str | float]], *, name: str | None = None
+    ) -> None:
+        data = deepcopy(mock_smile_adam.async_update.return_value)
+        schedule = data[GATEWAY]["schedules"][rule_id]
+        schedule["slots"] = slots
+        if name is not None:
+            schedule["name"] = name
+        mock_smile_adam.async_update.return_value = data
+
+    mock_smile_adam.set_schedule.side_effect = async_set_schedule
     await hass.services.async_call(
         DOMAIN,
         "change_schedule",
@@ -77,6 +93,7 @@ async def test_change_schedule(
         },
         blocking=True,
     )
+    assert original_data[GATEWAY]["schedules"][BATHROOM_SCHEDULE] == original_schedule
     rule_id, slots = mock_smile_adam.set_schedule.call_args.args
     assert rule_id == BATHROOM_SCHEDULE
     assert mock_smile_adam.set_schedule.call_args.kwargs == {"name": "Badkamer"}
