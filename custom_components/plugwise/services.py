@@ -90,6 +90,7 @@ def _slots(
         ) from err
 
 
+@callback
 def get_schedule(
     entity: PlugwiseScheduleCalendar, call: ServiceCall
 ) -> ServiceResponse:
