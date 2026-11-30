@@ -8,7 +8,13 @@ from plugwise.exceptions import ConnectionFailedError
 import pytest
 
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
-from homeassistant.components.plugwise.const import DOMAIN
+from homeassistant.components.plugwise.const import (
+    DOMAIN,
+    SERVICE_CHANGE_SCHEDULE,
+    SERVICE_CREATE_SCHEDULE,
+    SERVICE_DELETE_SCHEDULE,
+    SERVICE_GET_SCHEDULE,
+)
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -29,7 +35,7 @@ async def test_get_schedule(
     """Test reading a schedule's switch points per day."""
     response = await hass.services.async_call(
         DOMAIN,
-        "get_schedule",
+        SERVICE_GET_SCHEDULE,
         {ATTR_ENTITY_ID: BATHROOM},
         blocking=True,
         return_response=True,
@@ -62,7 +68,7 @@ async def test_change_schedule(
     mock_smile_adam.set_schedule.side_effect = async_set_schedule
     await hass.services.async_call(
         DOMAIN,
-        "change_schedule",
+        SERVICE_CHANGE_SCHEDULE,
         {
             ATTR_ENTITY_ID: BATHROOM,
             "name": "Badkamer",
@@ -86,7 +92,7 @@ async def test_change_schedule(
     assert monday[1]["end"].startswith("tu ")
     response = await hass.services.async_call(
         DOMAIN,
-        "get_schedule",
+        SERVICE_GET_SCHEDULE,
         {ATTR_ENTITY_ID: BATHROOM},
         blocking=True,
         return_response=True,
@@ -111,7 +117,7 @@ async def test_change_schedule_reads_the_gateway_first(
     mock_smile_adam.async_update.return_value = data
     await hass.services.async_call(
         DOMAIN,
-        "change_schedule",
+        SERVICE_CHANGE_SCHEDULE,
         {ATTR_ENTITY_ID: BATHROOM, "monday": [{"at": "07:00", "preset": "home"}]},
         blocking=True,
     )
@@ -144,7 +150,7 @@ async def test_change_schedule_serializes_same_schedule(
         task_group.create_task(
             hass.services.async_call(
                 DOMAIN,
-                "change_schedule",
+                SERVICE_CHANGE_SCHEDULE,
                 {
                     ATTR_ENTITY_ID: BATHROOM,
                     "monday": [{"at": "08:00", "preset": "away"}],
@@ -156,7 +162,7 @@ async def test_change_schedule_serializes_same_schedule(
         second_call = task_group.create_task(
             hass.services.async_call(
                 DOMAIN,
-                "change_schedule",
+                SERVICE_CHANGE_SCHEDULE,
                 {
                     ATTR_ENTITY_ID: BATHROOM,
                     "monday": [{"at": "08:00", "preset": "home"}],
@@ -212,7 +218,7 @@ async def test_change_schedule_locks_are_independent(
         task_group.create_task(
             hass.services.async_call(
                 DOMAIN,
-                "change_schedule",
+                SERVICE_CHANGE_SCHEDULE,
                 {
                     ATTR_ENTITY_ID: BATHROOM,
                     "monday": [{"at": "08:00", "preset": "away"}],
@@ -224,7 +230,7 @@ async def test_change_schedule_locks_are_independent(
         task_group.create_task(
             hass.services.async_call(
                 DOMAIN,
-                "change_schedule",
+                SERVICE_CHANGE_SCHEDULE,
                 {
                     ATTR_ENTITY_ID: other_calendar,
                     "monday": [{"at": "08:00", "preset": "away"}],
@@ -251,7 +257,7 @@ async def test_change_schedule_deleted_on_the_gateway(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "name": "Other"},
             blocking=True,
         )
@@ -268,7 +274,7 @@ async def test_change_schedule_invalid_input_skips_the_gateway(
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "monday": [{"at": "07:00"}]},
             blocking=True,
         )
@@ -284,7 +290,7 @@ async def test_change_schedule_gateway_unreachable(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "name": "Other"},
             blocking=True,
         )
@@ -325,7 +331,7 @@ async def test_change_schedule_invalid(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "monday": monday},
             blocking=True,
         )
@@ -344,7 +350,7 @@ async def test_change_schedule_too_few_switch_points(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {
                 ATTR_ENTITY_ID: BATHROOM,
                 "monday": [{"at": "07:00", "preset": "home"}],
@@ -378,7 +384,7 @@ async def test_change_schedule_other_settings(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "name": "Other"},
             blocking=True,
         )
@@ -401,7 +407,7 @@ async def test_change_schedule_other_settings_in_replaced_slot(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "name": "Other"},
             blocking=True,
         )
@@ -435,7 +441,7 @@ async def test_change_schedule_unreadable_slots(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "change_schedule",
+            SERVICE_CHANGE_SCHEDULE,
             {ATTR_ENTITY_ID: BATHROOM, "name": "Other"},
             blocking=True,
         )
@@ -450,7 +456,7 @@ async def test_create_and_delete_schedule(
     """Test creating a schedule on the gateway and deleting one."""
     await hass.services.async_call(
         DOMAIN,
-        "create_schedule",
+        SERVICE_CREATE_SCHEDULE,
         {
             "config_entry": setup_platform.entry_id,
             "name": "Nieuw",
@@ -468,7 +474,7 @@ async def test_create_and_delete_schedule(
     )
 
     await hass.services.async_call(
-        DOMAIN, "delete_schedule", {ATTR_ENTITY_ID: BATHROOM}, blocking=True
+        DOMAIN, SERVICE_DELETE_SCHEDULE, {ATTR_ENTITY_ID: BATHROOM}, blocking=True
     )
     mock_smile_adam.delete_schedule.assert_called_once_with(BATHROOM_SCHEDULE)
 
@@ -482,7 +488,7 @@ async def test_create_schedule_gateway_error(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             DOMAIN,
-            "create_schedule",
+            SERVICE_CREATE_SCHEDULE,
             {
                 "config_entry": setup_platform.entry_id,
                 "name": "Nieuw",

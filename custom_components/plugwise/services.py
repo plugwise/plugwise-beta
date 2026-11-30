@@ -22,7 +22,11 @@ from .const import (
     CONFIG_ENTRY,
     DOMAIN,
     LOGGER,
+    SERVICE_CHANGE_SCHEDULE,
+    SERVICE_CREATE_SCHEDULE,
     SERVICE_DELETE,  # pw-beta delete_notifications
+    SERVICE_DELETE_SCHEDULE,
+    SERVICE_GET_SCHEDULE,
 )
 from .coordinator import PlugwiseConfigEntry
 from .schedule import DAYS, PRESETS, from_days, switch_points, to_days
@@ -203,12 +207,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=SCHEMA_DELETE_NOTIFICATION
     )
     hass.services.async_register(
-        DOMAIN, "create_schedule", create_schedule, schema=SCHEMA_CREATE_SCHEDULE
+        DOMAIN,
+        SERVICE_CREATE_SCHEDULE,
+        create_schedule,
+        schema=SCHEMA_CREATE_SCHEDULE,
     )
     service.async_register_platform_entity_service(
         hass,
         DOMAIN,
-        "get_schedule",
+        SERVICE_GET_SCHEDULE,
         entity_domain=CALENDAR_DOMAIN,
         schema=None,
         supports_response=SupportsResponse.ONLY,
@@ -217,7 +224,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     service.async_register_platform_entity_service(
         hass,
         DOMAIN,
-        "change_schedule",
+        SERVICE_CHANGE_SCHEDULE,
         entity_domain=CALENDAR_DOMAIN,
         schema=cv.make_entity_service_schema(SCHEMA_CHANGE_SCHEDULE),
         supports_response=SupportsResponse.NONE,
@@ -226,7 +233,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     service.async_register_platform_entity_service(
         hass,
         DOMAIN,
-        "delete_schedule",
+        SERVICE_DELETE_SCHEDULE,
         entity_domain=CALENDAR_DOMAIN,
         schema=None,
         supports_response=SupportsResponse.NONE,
