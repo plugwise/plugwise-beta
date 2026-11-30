@@ -78,6 +78,8 @@ async def async_setup_entry(
 class PlugwiseScheduleCalendar(PlugwiseEntity, CalendarEntity):
     """A Plugwise schedule shown as a calendar of its switch points."""
 
+    _attr_translation_key = "schedule"
+
     def __init__(
         self, coordinator: PlugwiseDataUpdateCoordinator, rule_id: str
     ) -> None:

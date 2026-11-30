@@ -31,7 +31,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'schedule',
     'unique_id': 'fe799307f1624099878210aa0b9f1475-schedule-3e4b5a775f8143de961eaa3f5f7d9d1a',
     'unit_of_measurement': None,
   })
@@ -87,7 +87,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'schedule',
     'unique_id': 'fe799307f1624099878210aa0b9f1475-schedule-2b5f3132692d444293854d9e0c61095f',
     'unit_of_measurement': None,
   })
@@ -143,7 +143,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'schedule',
     'unique_id': 'fe799307f1624099878210aa0b9f1475-schedule-3466ac8e063a454bb6be9481e8df92d4',
     'unit_of_measurement': None,
   })
@@ -199,7 +199,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'schedule',
     'unique_id': 'fe799307f1624099878210aa0b9f1475-schedule-d31c0fb5b9814815a5fe4090fd8ec1e2',
     'unit_of_measurement': None,
   })
@@ -255,7 +255,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'schedule',
     'unique_id': 'fe799307f1624099878210aa0b9f1475-schedule-ee003247871e4e16882771ab715ddfa1',
     'unit_of_measurement': None,
   })

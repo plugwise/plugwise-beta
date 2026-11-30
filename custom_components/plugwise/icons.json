@@ -47,6 +47,11 @@
         }
       }
     },
+    "calendar": {
+      "schedule": {
+        "default": "mdi:calendar-clock"
+      }
+    },
     "climate": {
       "plugwise": {
         "state_attributes": {
