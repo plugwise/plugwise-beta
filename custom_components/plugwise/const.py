@@ -163,6 +163,7 @@ P1_UPDATE_INTERVAL: Final = timedelta(seconds=10)
 PLATFORMS: Final[list[str]] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.CALENDAR,
     Platform.CLIMATE,
     Platform.NUMBER,
     Platform.SELECT,
@@ -171,6 +172,10 @@ PLATFORMS: Final[list[str]] = [
     Platform.WATER_HEATER,
 ]
 SERVICE_DELETE: Final = "delete_notification"
+SERVICE_CHANGE_SCHEDULE: Final = "change_schedule"
+SERVICE_CREATE_SCHEDULE: Final = "create_schedule"
+SERVICE_DELETE_SCHEDULE: Final = "delete_schedule"
+SERVICE_GET_SCHEDULE: Final = "get_schedule"
 SEVERITIES: Final[list[str]] = ["other", "info", "message", "warning", "error"]
 
 # Config_flow const:
