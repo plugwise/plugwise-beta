@@ -24,9 +24,6 @@ from syrupy.assertion import SnapshotAssertion
 
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 
-ATTR_OPTION = SelectServiceArgument.OPTION
-SERVICE_SELECT_OPTION = SelectService.SELECT_OPTION
-
 
 @pytest.mark.usefixtures("mock_smile_adam")
 @pytest.mark.parametrize("platforms", [(SELECT_DOMAIN,)])
@@ -48,10 +45,10 @@ async def test_adam_change_select_entity(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             TargetKey.ENTITY_ID: "select.woonkamer_thermostat_schedule",
-            ATTR_OPTION: "Badkamer Schema",
+            SelectServiceArgument.OPTION: "Badkamer Schema",
         },
         blocking=True,
     )
@@ -92,10 +89,10 @@ async def test_adam_select_regulation_mode(
     """
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             TargetKey.ENTITY_ID: "select.adam_regulation_mode",
-            ATTR_OPTION: "heating",
+            SelectServiceArgument.OPTION: "heating",
         },
         blocking=True,
     )
@@ -109,10 +106,10 @@ async def test_adam_select_regulation_mode(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             TargetKey.ENTITY_ID: "select.adam_gateway_mode",
-            ATTR_OPTION: "vacation",
+            SelectServiceArgument.OPTION: "vacation",
         },
         blocking=True,
     )
@@ -135,10 +132,10 @@ async def test_adam_select_zone_profile(
     """Test changing the zone_profile select."""
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             TargetKey.ENTITY_ID: "select.living_room_zone_profile",
-            ATTR_OPTION: "passive",
+            SelectServiceArgument.OPTION: "passive",
         },
         blocking=True,
     )
@@ -172,10 +169,10 @@ async def test_anna_select_unavailable_schedule_mode(
     with pytest.raises(ServiceValidationError, match="valid options"):
         await hass.services.async_call(
             SELECT_DOMAIN,
-            SERVICE_SELECT_OPTION,
+            SelectService.SELECT_OPTION,
             {
                 TargetKey.ENTITY_ID: "select.anna_thermostat_schedule",
-                ATTR_OPTION: "Winter",
+                SelectServiceArgument.OPTION: "Winter",
             },
             blocking=True,
         )
@@ -209,10 +206,10 @@ async def test_anna_select_dhw_mode(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             TargetKey.ENTITY_ID: "select.opentherm_dhw_mode",
-            ATTR_OPTION: "boost",
+            SelectServiceArgument.OPTION: "boost",
         },
         blocking=True,
     )

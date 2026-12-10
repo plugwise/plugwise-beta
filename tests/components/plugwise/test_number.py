@@ -17,9 +17,6 @@ from syrupy.assertion import SnapshotAssertion
 
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 
-ATTR_VALUE = NumberServiceArgument.VALUE
-SERVICE_SET_VALUE = NumberService.SET_VALUE
-
 
 @pytest.mark.usefixtures("mock_smile_adam")
 @pytest.mark.parametrize("platforms", [(NUMBER_DOMAIN,)])
@@ -62,10 +59,10 @@ async def test_adam_temperature_offset_out_of_bounds_change(
     with pytest.raises(ServiceValidationError, match="valid range"):
         await hass.services.async_call(
             NUMBER_DOMAIN,
-            SERVICE_SET_VALUE,
+            NumberService.SET_VALUE,
             {
                 TargetKey.ENTITY_ID: "number.zone_thermostat_jessie_temperature_offset",
-                ATTR_VALUE: 3.0,
+                NumberServiceArgument.VALUE: 3.0,
             },
             blocking=True,
         )
@@ -77,10 +74,10 @@ async def test_adam_preset_temperature_change(
     """Test changing of a preset temperature number."""
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
             TargetKey.ENTITY_ID: "number.badkamer_home_preset_temperature",
-            ATTR_VALUE: 20.5,
+            NumberServiceArgument.VALUE: 20.5,
         },
         blocking=True,
     )
@@ -102,10 +99,10 @@ async def test_adam_preset_temperature_out_of_bounds_change(
     with pytest.raises(ServiceValidationError, match="valid range"):
         await hass.services.async_call(
             NUMBER_DOMAIN,
-            SERVICE_SET_VALUE,
+            NumberService.SET_VALUE,
             {
                 TargetKey.ENTITY_ID: "number.badkamer_home_preset_temperature",
-                ATTR_VALUE: 31.0,
+                NumberServiceArgument.VALUE: 31.0,
             },
             blocking=True,
         )
@@ -136,10 +133,10 @@ async def test_adam_preset_cooling_temperature_change(
     """Test changing of an Adam preset cooling temperature number."""
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
             TargetKey.ENTITY_ID: "number.living_room_away_preset_cooling_temperature",
-            ATTR_VALUE: 24.0,
+            NumberServiceArgument.VALUE: 24.0,
         },
         blocking=True,
     )
@@ -176,10 +173,10 @@ async def test_anna_preset_temperature_change(
     """Test changing of an Anna preset temperature number."""
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
             TargetKey.ENTITY_ID: "number.anna_home_preset_temperature",
-            ATTR_VALUE: 20.5,
+            NumberServiceArgument.VALUE: 20.5,
         },
         blocking=True,
     )
@@ -201,10 +198,10 @@ async def test_anna_preset_cooling_temperature_change(
     """Test changing of an Anna preset cooling temperature number."""
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
             TargetKey.ENTITY_ID: "number.anna_away_preset_cooling_temperature",
-            ATTR_VALUE: 26.0,
+            NumberServiceArgument.VALUE: 26.0,
         },
         blocking=True,
     )
