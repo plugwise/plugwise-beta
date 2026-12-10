@@ -6,11 +6,10 @@ from dataclasses import asdict, dataclass
 from typing import Any, override
 
 from homeassistant.components.climate import (
-    ATTR_HVAC_MODE,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
     ClimateEntity,
+    ClimateEntityStateAttribute,
     ClimateEntityFeature,
+    ClimateServiceArgument,
     HVACAction,
     HVACMode,
 )
@@ -297,14 +296,18 @@ class PlugwiseClimateEntity(PlugwiseEntity, ClimateEntity, RestoreEntity):
         data: dict[str, Any] = {}
         if ATTR_TEMPERATURE in kwargs:
             data[TARGET_TEMP] = kwargs.get(ATTR_TEMPERATURE)
-        if ATTR_TARGET_TEMP_HIGH in kwargs:
-            data[TARGET_TEMP_HIGH] = kwargs.get(ATTR_TARGET_TEMP_HIGH)
-        if ATTR_TARGET_TEMP_LOW in kwargs:
-            data[TARGET_TEMP_LOW] = kwargs.get(ATTR_TARGET_TEMP_LOW)
+        if ClimateEntityStateAttribute.TARGET_TEMP_HIGH in kwargs:
+            data[TARGET_TEMP_HIGH] = kwargs.get(
+                ClimateEntityStateAttribute.TARGET_TEMP_HIGH
+            )
+        if ClimateEntityStateAttribute.TARGET_TEMP_LOW in kwargs:
+            data[TARGET_TEMP_LOW] = kwargs.get(
+                ClimateEntityStateAttribute.TARGET_TEMP_LOW
+            )
 
         # Upstream removed input-valid check
 
-        if mode := kwargs.get(ATTR_HVAC_MODE):
+        if mode := kwargs.get(ClimateServiceArgument.HVAC_MODE):
             await self.async_set_hvac_mode(mode)
 
         await self._api.set_temperature(self._location, data)

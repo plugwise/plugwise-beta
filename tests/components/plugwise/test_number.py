@@ -5,17 +5,20 @@ from unittest.mock import MagicMock
 import pytest
 
 from homeassistant.components.number import (
-    ATTR_VALUE,
     DOMAIN as NUMBER_DOMAIN,
-    SERVICE_SET_VALUE,
+    NumberService,
+    NumberServiceArgument,
 )
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.const import TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from syrupy.assertion import SnapshotAssertion
 
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+
+ATTR_VALUE = NumberServiceArgument.VALUE
+SERVICE_SET_VALUE = NumberService.SET_VALUE
 
 
 @pytest.mark.usefixtures("mock_smile_adam")
@@ -37,10 +40,10 @@ async def test_adam_temperature_offset_change(
     """Test changing of the temperature_offset number."""
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
-            ATTR_ENTITY_ID: "number.zone_thermostat_jessie_temperature_offset",
-            ATTR_VALUE: 1.0,
+            TargetKey.ENTITY_ID: "number.zone_thermostat_jessie_temperature_offset",
+            NumberServiceArgument.VALUE: 1.0,
         },
         blocking=True,
     )
@@ -61,7 +64,7 @@ async def test_adam_temperature_offset_out_of_bounds_change(
             NUMBER_DOMAIN,
             SERVICE_SET_VALUE,
             {
-                ATTR_ENTITY_ID: "number.zone_thermostat_jessie_temperature_offset",
+                TargetKey.ENTITY_ID: "number.zone_thermostat_jessie_temperature_offset",
                 ATTR_VALUE: 3.0,
             },
             blocking=True,
@@ -76,7 +79,7 @@ async def test_adam_preset_temperature_change(
         NUMBER_DOMAIN,
         SERVICE_SET_VALUE,
         {
-            ATTR_ENTITY_ID: "number.badkamer_home_preset_temperature",
+            TargetKey.ENTITY_ID: "number.badkamer_home_preset_temperature",
             ATTR_VALUE: 20.5,
         },
         blocking=True,
@@ -101,7 +104,7 @@ async def test_adam_preset_temperature_out_of_bounds_change(
             NUMBER_DOMAIN,
             SERVICE_SET_VALUE,
             {
-                ATTR_ENTITY_ID: "number.badkamer_home_preset_temperature",
+                TargetKey.ENTITY_ID: "number.badkamer_home_preset_temperature",
                 ATTR_VALUE: 31.0,
             },
             blocking=True,
@@ -135,7 +138,7 @@ async def test_adam_preset_cooling_temperature_change(
         NUMBER_DOMAIN,
         SERVICE_SET_VALUE,
         {
-            ATTR_ENTITY_ID: "number.living_room_away_preset_cooling_temperature",
+            TargetKey.ENTITY_ID: "number.living_room_away_preset_cooling_temperature",
             ATTR_VALUE: 24.0,
         },
         blocking=True,
@@ -175,7 +178,7 @@ async def test_anna_preset_temperature_change(
         NUMBER_DOMAIN,
         SERVICE_SET_VALUE,
         {
-            ATTR_ENTITY_ID: "number.anna_home_preset_temperature",
+            TargetKey.ENTITY_ID: "number.anna_home_preset_temperature",
             ATTR_VALUE: 20.5,
         },
         blocking=True,
@@ -200,7 +203,7 @@ async def test_anna_preset_cooling_temperature_change(
         NUMBER_DOMAIN,
         SERVICE_SET_VALUE,
         {
-            ATTR_ENTITY_ID: "number.anna_away_preset_cooling_temperature",
+            TargetKey.ENTITY_ID: "number.anna_away_preset_cooling_temperature",
             ATTR_VALUE: 26.0,
         },
         blocking=True,

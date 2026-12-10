@@ -8,22 +8,17 @@ import pytest
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import (
-    ATTR_HVAC_ACTION,
-    ATTR_HVAC_MODE,
-    ATTR_HVAC_MODES,
-    ATTR_PRESET_MODE,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
     DOMAIN as CLIMATE_DOMAIN,
+    ClimateEntityCapabilityAttribute,
+    ClimateEntityStateAttribute,
+    ClimateService,
+    ClimateServiceArgument,
     PRESET_AWAY,
-    SERVICE_SET_HVAC_MODE,
-    SERVICE_SET_PRESET_MODE,
-    SERVICE_SET_TEMPERATURE,
     HVACAction,
     HVACMode,
 )
 from homeassistant.components.plugwise.climate import PlugwiseClimateExtraStoredData
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE, STATE_OFF, STATE_ON
+from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, STATE_ON, TargetKey
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -35,6 +30,16 @@ from pytest_homeassistant.common import (
     mock_restore_cache_with_extra_data,
     snapshot_platform,
 )
+
+ATTR_HVAC_ACTION = ClimateEntityStateAttribute.HVAC_ACTION
+ATTR_HVAC_MODE = ClimateServiceArgument.HVAC_MODE
+ATTR_HVAC_MODES = ClimateEntityCapabilityAttribute.HVAC_MODES
+ATTR_PRESET_MODE = ClimateEntityStateAttribute.PRESET_MODE
+ATTR_TARGET_TEMP_HIGH = ClimateEntityStateAttribute.TARGET_TEMP_HIGH
+ATTR_TARGET_TEMP_LOW = ClimateEntityStateAttribute.TARGET_TEMP_LOW
+SERVICE_SET_HVAC_MODE = ClimateService.SET_HVAC_MODE
+SERVICE_SET_PRESET_MODE = ClimateService.SET_PRESET_MODE
+SERVICE_SET_TEMPERATURE = ClimateService.SET_TEMPERATURE
 
 HA_PLUGWISE_SMILE_ASYNC_UPDATE = (
     "homeassistant.components.plugwise.coordinator.Smile.async_update"
@@ -61,7 +66,7 @@ async def test_adam_climate_entity_climate_changes(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_TEMPERATURE,
-        {ATTR_ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 25},
+        {TargetKey.ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 25},
         blocking=True,
     )
     assert mock_smile_adam.set_temperature.call_count == 1
@@ -73,7 +78,7 @@ async def test_adam_climate_entity_climate_changes(
         CLIMATE_DOMAIN,
         SERVICE_SET_TEMPERATURE,
         {
-            ATTR_ENTITY_ID: "climate.woonkamer",
+            TargetKey.ENTITY_ID: "climate.woonkamer",
             ATTR_HVAC_MODE: HVACMode.HEAT,
             ATTR_TEMPERATURE: 25,
         },
@@ -88,14 +93,14 @@ async def test_adam_climate_entity_climate_changes(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_TEMPERATURE,
-            {ATTR_ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 150},
+            {TargetKey.ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 150},
             blocking=True,
         )
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_PRESET_MODE,
-        {ATTR_ENTITY_ID: "climate.woonkamer", ATTR_PRESET_MODE: PRESET_AWAY},
+        {TargetKey.ENTITY_ID: "climate.woonkamer", ATTR_PRESET_MODE: PRESET_AWAY},
         blocking=True,
     )
     assert mock_smile_adam.set_preset.call_count == 1
@@ -106,7 +111,7 @@ async def test_adam_climate_entity_climate_changes(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
-        {ATTR_ENTITY_ID: "climate.woonkamer", ATTR_HVAC_MODE: HVACMode.HEAT},
+        {TargetKey.ENTITY_ID: "climate.woonkamer", ATTR_HVAC_MODE: HVACMode.HEAT},
         blocking=True,
     )
     assert mock_smile_adam.set_schedule_state.call_count == 2
@@ -122,7 +127,7 @@ async def test_adam_climate_entity_climate_changes(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
             {
-                ATTR_ENTITY_ID: "climate.jessie",
+                TargetKey.ENTITY_ID: "climate.jessie",
                 ATTR_HVAC_MODE: HVACMode.DRY,
             },
             blocking=True,
@@ -138,7 +143,7 @@ async def test_adam_climate_adjust_negative_testing(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_TEMPERATURE,
-            {ATTR_ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 25},
+            {TargetKey.ENTITY_ID: "climate.woonkamer", ATTR_TEMPERATURE: 25},
             blocking=True,
         )
 
@@ -186,7 +191,7 @@ async def test_adam_restore_state_climate(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
 
@@ -205,7 +210,7 @@ async def test_adam_restore_state_climate(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.HEAT},
+            {TargetKey.ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.HEAT},
             blocking=True,
         )
         mock_smile_adam_heat_cool.set_regulation_mode.assert_called_with(
@@ -226,7 +231,7 @@ async def test_adam_restore_state_climate(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
         # Verify set_schedule_state was called with the restored schedule
@@ -250,7 +255,7 @@ async def test_adam_restore_state_climate(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
         assert mock_smile_adam_heat_cool.set_schedule_state.call_count == 2
@@ -314,7 +319,7 @@ async def test_adam_off_regulation_mode_change(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
 
@@ -323,7 +328,7 @@ async def test_adam_off_regulation_mode_change(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
-        {ATTR_ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.HEAT},
+        {TargetKey.ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.HEAT},
         blocking=True,
     )
     mock_smile_adam_heat_cool.set_schedule_state.assert_called_with(
@@ -426,7 +431,7 @@ async def test_adam_3_climate_entity_attributes(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.COOL},
+            {TargetKey.ENTITY_ID: "climate.living_room", ATTR_HVAC_MODE: HVACMode.COOL},
             blocking=True,
         )
         # Verify set_regulation_mode was called with the user-selected HVACMode
@@ -453,7 +458,7 @@ async def test_adam_3_climate_entity_attributes(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.bathroom", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
         # Verify set_regulation_mode was called with the user-selected HVACMode
@@ -478,7 +483,7 @@ async def test_adam_climate_off_mode_change(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
         {
-            ATTR_ENTITY_ID: "climate.slaapkamer",
+            TargetKey.ENTITY_ID: "climate.slaapkamer",
             ATTR_HVAC_MODE: HVACMode.HEAT,
         },
         blocking=True,
@@ -494,7 +499,7 @@ async def test_adam_climate_off_mode_change(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
         {
-            ATTR_ENTITY_ID: "climate.kinderkamer",
+            TargetKey.ENTITY_ID: "climate.kinderkamer",
             ATTR_HVAC_MODE: HVACMode.OFF,
         },
         blocking=True,
@@ -510,7 +515,7 @@ async def test_adam_climate_off_mode_change(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
         {
-            ATTR_ENTITY_ID: "climate.logeerkamer",
+            TargetKey.ENTITY_ID: "climate.logeerkamer",
             ATTR_HVAC_MODE: HVACMode.HEAT,
         },
         blocking=True,
@@ -547,7 +552,7 @@ async def test_anna_climate_entity_climate_changes(
         CLIMATE_DOMAIN,
         SERVICE_SET_TEMPERATURE,
         {
-            ATTR_ENTITY_ID: "climate.anna",
+            TargetKey.ENTITY_ID: "climate.anna",
             ATTR_TARGET_TEMP_HIGH: 30,
             ATTR_TARGET_TEMP_LOW: 20,
         },
@@ -562,7 +567,7 @@ async def test_anna_climate_entity_climate_changes(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_PRESET_MODE,
-        {ATTR_ENTITY_ID: "climate.anna", ATTR_PRESET_MODE: PRESET_AWAY},
+        {TargetKey.ENTITY_ID: "climate.anna", ATTR_PRESET_MODE: PRESET_AWAY},
         blocking=True,
     )
     assert mock_smile_anna.set_preset.call_count == 1
@@ -573,7 +578,7 @@ async def test_anna_climate_entity_climate_changes(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
-        {ATTR_ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.AUTO},
+        {TargetKey.ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.AUTO},
         blocking=True,
     )
     # hvac_mode is already auto so not called.
@@ -582,7 +587,7 @@ async def test_anna_climate_entity_climate_changes(
     await hass.services.async_call(
         CLIMATE_DOMAIN,
         SERVICE_SET_HVAC_MODE,
-        {ATTR_ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.HEAT_COOL},
+        {TargetKey.ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.HEAT_COOL},
         blocking=True,
     )
     assert mock_smile_anna.set_schedule_state.call_count == 1
@@ -600,7 +605,7 @@ async def test_anna_climate_entity_climate_changes(
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_HVAC_MODE,
-            {ATTR_ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.AUTO},
+            {TargetKey.ENTITY_ID: "climate.anna", ATTR_HVAC_MODE: HVACMode.AUTO},
             blocking=True,
         )
         assert mock_smile_anna.set_schedule_state.call_count == 2

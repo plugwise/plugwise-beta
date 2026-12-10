@@ -12,17 +12,20 @@ from homeassistant.components.plugwise.const import (
     SELECT_ZONE_PROFILE,
 )
 from homeassistant.components.select import (
-    ATTR_OPTION,
     DOMAIN as SELECT_DOMAIN,
-    SERVICE_SELECT_OPTION,
+    SelectService,
+    SelectServiceArgument,
 )
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.const import TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from syrupy.assertion import SnapshotAssertion
 
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+
+ATTR_OPTION = SelectServiceArgument.OPTION
+SERVICE_SELECT_OPTION = SelectService.SELECT_OPTION
 
 
 @pytest.mark.usefixtures("mock_smile_adam")
@@ -47,7 +50,7 @@ async def test_adam_change_select_entity(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
         {
-            ATTR_ENTITY_ID: "select.woonkamer_thermostat_schedule",
+            TargetKey.ENTITY_ID: "select.woonkamer_thermostat_schedule",
             ATTR_OPTION: "Badkamer Schema",
         },
         blocking=True,
@@ -91,7 +94,7 @@ async def test_adam_select_regulation_mode(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
         {
-            ATTR_ENTITY_ID: "select.adam_regulation_mode",
+            TargetKey.ENTITY_ID: "select.adam_regulation_mode",
             ATTR_OPTION: "heating",
         },
         blocking=True,
@@ -108,7 +111,7 @@ async def test_adam_select_regulation_mode(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
         {
-            ATTR_ENTITY_ID: "select.adam_gateway_mode",
+            TargetKey.ENTITY_ID: "select.adam_gateway_mode",
             ATTR_OPTION: "vacation",
         },
         blocking=True,
@@ -134,7 +137,7 @@ async def test_adam_select_zone_profile(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
         {
-            ATTR_ENTITY_ID: "select.living_room_zone_profile",
+            TargetKey.ENTITY_ID: "select.living_room_zone_profile",
             ATTR_OPTION: "passive",
         },
         blocking=True,
@@ -171,7 +174,7 @@ async def test_anna_select_unavailable_schedule_mode(
             SELECT_DOMAIN,
             SERVICE_SELECT_OPTION,
             {
-                ATTR_ENTITY_ID: "select.anna_thermostat_schedule",
+                TargetKey.ENTITY_ID: "select.anna_thermostat_schedule",
                 ATTR_OPTION: "Winter",
             },
             blocking=True,
@@ -208,7 +211,7 @@ async def test_anna_select_dhw_mode(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
         {
-            ATTR_ENTITY_ID: "select.opentherm_dhw_mode",
+            TargetKey.ENTITY_ID: "select.opentherm_dhw_mode",
             ATTR_OPTION: "boost",
         },
         blocking=True,

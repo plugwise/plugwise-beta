@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, ButtonService
+from homeassistant.const import TargetKey
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.entity_registry as er
 from syrupy.assertion import SnapshotAssertion
@@ -32,8 +32,8 @@ async def test_adam_press_reboot_button(
     """Test pressing of button entity."""
     await hass.services.async_call(
         BUTTON_DOMAIN,
-        SERVICE_PRESS,
-        {ATTR_ENTITY_ID: "button.adam_reboot"},
+        ButtonService.PRESS,
+        {TargetKey.ENTITY_ID: "button.adam_reboot"},
         blocking=True,
     )
 
