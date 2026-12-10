@@ -196,8 +196,8 @@ if [ -z "${GITHUB_ACTIONS}" ] || [ "$1" == "core_prep" ] ; then
 	echo ""
 	echo -e "${CINFO}Overwriting with ${REPO_NAME}-beta${CNORM}"
 	echo ""
-	cp -r ../custom_components/${REPO_NAME} ./homeassistant/components/
-	cp -r ../tests/components/${REPO_NAME} ./tests/components/
+	cp -R ../custom_components/${REPO_NAME} ./homeassistant/components/
+	cp -R ../tests/components/${REPO_NAME} ./tests/components/
 	echo ""
 
         echo -e "${CINFO}Validating prettierrc changes${CNORM}"
@@ -292,8 +292,8 @@ if [ -z "${GITHUB_ACTIONS}" ]; then
 	echo ""
 	echo -e "${CINFO}Copy back modified files ...${CNORM}"
 	echo ""
-	cp -r ./homeassistant/components/${REPO_NAME} ../custom_components/
-	cp -r ./tests/components/${REPO_NAME} ../tests/components/
+	cp -R ./homeassistant/components/${REPO_NAME} ../custom_components/
+	cp -R ./tests/components/${REPO_NAME} ../tests/components/
         if [ "${SNAPSHOT_UPDATED}" == "1" ]; then
 		echo -e "${CWARN}Note: updated snapshots ...${CNORM}"
 	fi
