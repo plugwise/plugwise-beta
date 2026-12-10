@@ -7,8 +7,8 @@ from typing import Any, override
 
 from homeassistant.components.climate import (
     ClimateEntity,
-    ClimateEntityStateAttribute,
     ClimateEntityFeature,
+    ClimateEntityStateAttribute,
     ClimateServiceArgument,
     HVACAction,
     HVACMode,

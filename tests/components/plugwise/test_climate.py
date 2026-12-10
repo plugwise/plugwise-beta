@@ -9,11 +9,11 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
+    PRESET_AWAY,
     ClimateEntityCapabilityAttribute,
     ClimateEntityStateAttribute,
     ClimateService,
     ClimateServiceArgument,
-    PRESET_AWAY,
     HVACAction,
     HVACMode,
 )
