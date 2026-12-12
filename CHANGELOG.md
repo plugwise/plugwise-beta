@@ -4,6 +4,7 @@ Versions from 0.40 and up
 
 ## Ongoing
 
+- Core 2026.12.0 compatibility via PR[#1199](https://github.com/plugwise/plugwise-beta/pull/1199)
 - Downstream Core PR [#193545](https://github.com/home-assistant/core/pull/193545) via PR [#1194](https://github.com/plugwise/plugwise-beta/pull/1194)
 
 ## v0.67.1
