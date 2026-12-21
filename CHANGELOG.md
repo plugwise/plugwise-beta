@@ -2,8 +2,9 @@
 
 Versions from 0.40 and up
 
-## Ongoing
+## v0.67.2
 
+- Bugfix for Core issue #199046 via plugwise [v1.17.2](https://github.com/plugwise/python-plugwise/releases/tag/v1.17.2)
 - Core 2026.12.0 compatibility via PR[#1199](https://github.com/plugwise/plugwise-beta/pull/1199)
 - Downstream Core PR [#193545](https://github.com/home-assistant/core/pull/193545) via PR [#1194](https://github.com/plugwise/plugwise-beta/pull/1194)
 
