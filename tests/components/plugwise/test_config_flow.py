@@ -1,6 +1,6 @@
 """Test the Plugwise config flow."""
-
 from collections.abc import Generator
+from ipaddress import ip_address
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from plugwise.exceptions import (
@@ -45,8 +45,8 @@ TEST_USERNAME2 = "stretch"
 TEST_SMILE_HOST = "smile12345"
 
 TEST_DISCOVERY = ZeroconfServiceInfo(
-    ip_address=TEST_HOST,
-    ip_addresses=[TEST_HOST],
+    ip_address=ip_address(TEST_HOST),
+    ip_addresses=[ip_address(TEST_HOST)],
     # The added `-2` is to simulate mDNS collision
     hostname=f"{TEST_HOSTNAME}-2.local.",
     name="mock_name",
@@ -59,8 +59,8 @@ TEST_DISCOVERY = ZeroconfServiceInfo(
     type="mock_type",
 )
 TEST_DISCOVERY2 = ZeroconfServiceInfo(
-    ip_address=TEST_HOST,
-    ip_addresses=[TEST_HOST],
+    ip_address=ip_address(TEST_HOST),
+    ip_addresses=[ip_address(TEST_HOST)],
     hostname=f"{TEST_HOSTNAME2}.local.",
     name="mock_name",
     port=DEFAULT_PORT,
@@ -73,8 +73,8 @@ TEST_DISCOVERY2 = ZeroconfServiceInfo(
 )
 
 TEST_DISCOVERY_ANNA = ZeroconfServiceInfo(
-    ip_address=TEST_HOST,
-    ip_addresses=[TEST_HOST],
+    ip_address=ip_address(TEST_HOST),
+    ip_addresses=[ip_address(TEST_HOST)],
     hostname=f"{TEST_HOSTNAME}.local.",
     name="mock_name",
     port=DEFAULT_PORT,
@@ -87,8 +87,8 @@ TEST_DISCOVERY_ANNA = ZeroconfServiceInfo(
 )
 
 TEST_DISCOVERY_ADAM = ZeroconfServiceInfo(
-    ip_address=TEST_HOST,
-    ip_addresses=[TEST_HOST],
+    ip_address=ip_address(TEST_HOST),
+    ip_addresses=[ip_address(TEST_HOST)],
     hostname=f"{TEST_HOSTNAME2}.local.",
     name="mock_name",
     port=DEFAULT_PORT,
@@ -319,7 +319,7 @@ async def test_flow_errors(
 
     mock_smile_config_flow.connect.side_effect = None
     result3 = await hass.config_entries.flow.async_configure(
-        result2["flow_id"],
+        result["flow_id"],
         user_input={CONF_HOST: TEST_HOST, CONF_PASSWORD: TEST_PASSWORD},
     )
 

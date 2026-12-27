@@ -78,31 +78,21 @@ SMILE_RECONF_SCHEMA = probatio.Schema(
 )
 
 
-def smile_user_schema(cf_input: ZeroconfServiceInfo | dict[str, Any] | None) -> probatio.Schema:
+def smile_user_schema(discovery_info: ZeroconfServiceInfo | None) -> probatio.Schema:
     """Generate base schema for gateways."""
-    if not cf_input:  # no discovery- or user-input available
-        return probatio.Schema(
+    schema = probatio.Schema({probatio.Required(probatio.Secret(CONF_PASSWORD)): str})
+
+    if not discovery_info:
+        schema = schema.extend(
             {
                 probatio.Required(CONF_HOST): str,
-                probatio.Required(CONF_PASSWORD): str,
                 probatio.Required(CONF_USERNAME, default=SMILE): probatio.In(
                     {SMILE: FLOW_SMILE, STRETCH: FLOW_STRETCH}
                 ),
             }
         )
 
-    if isinstance(cf_input, ZeroconfServiceInfo):
-        return probatio.Schema({probatio.Required(CONF_PASSWORD): str})
-
-    return probatio.Schema(
-        {
-            probatio.Required(CONF_HOST, default=cf_input[CONF_HOST]): str,
-            probatio.Required(CONF_PASSWORD, default=cf_input[CONF_PASSWORD]): str,
-            probatio.Required(CONF_USERNAME, default=cf_input[CONF_USERNAME]): probatio.In(
-                {SMILE: FLOW_SMILE, STRETCH: FLOW_STRETCH}
-            ),
-        }
-    )
+    return schema
 
 
 async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> Smile:
@@ -251,7 +241,7 @@ class PlugwiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(title=api.smile.name, data=user_input)
 
-        configure_input = self.discovery_info or user_input
+        configure_input = self.discovery_info
         return self.async_show_form(
             step_id=SOURCE_USER,
             data_schema=smile_user_schema(configure_input),

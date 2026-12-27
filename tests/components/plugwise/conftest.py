@@ -1,5 +1,4 @@
 """Setup mocks for the Plugwise integration tests."""
-from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Generator
 import json
@@ -79,7 +78,7 @@ def reboot(request: pytest.FixtureRequest) -> bool:
 
 @pytest.fixture
 def mock_config_entry() -> MockConfigEntry:
-    """Return a mocked v1.2 config entry."""  # pw-beta only
+    """Return a mocked v1.1 config entry."""  # pw-beta only
     return MockConfigEntry(
         domain=DOMAIN,
         data={
@@ -89,7 +88,7 @@ def mock_config_entry() -> MockConfigEntry:
             CONF_TIMEOUT: 30,  # pw-beta only
             CONF_USERNAME: "smile",
         },
-        minor_version=2,
+        minor_version=1,
         version=1,
         unique_id="smile98765",
     )
