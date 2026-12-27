@@ -319,7 +319,7 @@ async def test_flow_errors(
 
     mock_smile_config_flow.connect.side_effect = None
     result3 = await hass.config_entries.flow.async_configure(
-        result2["flow_id"],
+        result["flow_id"],
         user_input={CONF_HOST: TEST_HOST, CONF_PASSWORD: TEST_PASSWORD},
     )
 
