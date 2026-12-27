@@ -1,5 +1,4 @@
 """Setup mocks for the Plugwise integration tests."""
-from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Generator
 import json
