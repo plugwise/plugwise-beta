@@ -2,6 +2,10 @@
 
 Versions from 0.40 and up
 
+## Ongoing
+
+- Code-fixes and downstreamed Core updates via PR [#1210](https://github.com/plugwise/plugwise-beta/pull/1210)
+
 ## v0.67.2
 
 - Bugfix for Core issue #199046 via plugwise [v1.17.2](https://github.com/plugwise/python-plugwise/releases/tag/v1.17.2)
